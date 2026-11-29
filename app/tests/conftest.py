@@ -1,3 +1,4 @@
+import os
 import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
@@ -6,8 +7,10 @@ from sqlalchemy.orm import sessionmaker
 from app.core.db import Base
 
 
-DATABASE_URL = "postgresql+asyncpg://kosta@localhost:5432/volonterua_test"
-
+DATABASE_URL = os.getenv(
+    "TEST_DATABASE_URL",
+    "postgresql+asyncpg://kosta@localhost:5432/volonterua_test",
+)
 
 @pytest_asyncio.fixture
 async def engine():

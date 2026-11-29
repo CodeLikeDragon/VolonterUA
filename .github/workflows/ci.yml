@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: military
+          POSTGRES_PASSWORD: military
+          POSTGRES_DB: volonterua_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U military -d volonterua_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://military:military@localhost:5432/volonterua_test
+      DATABASE_URL: postgresql+asyncpg://military:military@localhost:5432/volonterua_test
+      DATABASE_URL_SYNC: postgresql+psycopg2://military:military@localhost:5432/volonterua_test
+      REDIS_URL: redis://localhost:6379/0
+      SMTP_HOST: localhost
+      SMTP_PORT: "587"
+      SMTP_USER: ci
+      SMTP_PASSWORD: ci
+      SECRET_KEY: ci-only-secret
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+      CLOUDINARY_CLOUD_NAME: ci
+      CLOUDINARY_API_KEY: ci
+      CLOUDINARY_API_SECRET: ci
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          pip install "poetry>=2,<3"
+          poetry config virtualenvs.create false
+          poetry install --no-root
+
+      - name: Run tests
+        run: pytest -q

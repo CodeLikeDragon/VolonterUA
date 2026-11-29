@@ -1,4 +1,21 @@
-FROM ubuntu:latest
-LABEL authors="kosta"
+FROM python:3.13-slim
 
-ENTRYPOINT ["top", "-b"]
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    POETRY_VIRTUALENVS_CREATE=false \
+    POETRY_NO_INTERACTION=1
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir "poetry>=2,<3"
+
+COPY pyproject.toml poetry.lock ./
+RUN poetry install --only main --no-root
+
+COPY . .
+
+RUN useradd --create-home appuser && chown -R appuser /app
+USER appuser
+
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

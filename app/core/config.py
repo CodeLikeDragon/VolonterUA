@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     database_url: str        # async (FastAPI)
     database_url_sync: str   # sync (Alembic)
 
+    redis_url: str = "redis://localhost:6379/0"
+
     SMTP_HOST: str
     SMTP_PORT: int
     SMTP_USER: str
