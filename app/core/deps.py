@@ -13,6 +13,7 @@ from app.chats.chats.repository import ChatRepository
 from app.chats.chats.service import ChatService
 from app.chats.managing.manager import ConnectionManager
 from app.chats.managing.service import WebSocketService
+from app.chats.messages.coordinator import ReadCoordinator
 from app.chats.messages.repository import MessageRepository
 from app.chats.messages.service import MessageService
 from app.common.errors import UnauthorizedError
@@ -72,7 +73,8 @@ from app.common.email.service import EmailService
 # CONNECTION MANAGER
 # =========================
 
-connection_manager = ConnectionManager()
+from app.chats.managing.manager import manager as connection_manager
+
 
 def get_connection_manager() -> ConnectionManager:
     return connection_manager
@@ -311,7 +313,10 @@ def get_request_images_service(
 def get_notification_service(
     session: AsyncSession = Depends(get_session)
 ):
-    return NotificationService(NotificationsRepository(session))
+    return NotificationService(
+        session=session,
+        repo=NotificationsRepository(session)
+    )
 
 
 def get_notification_preferences_service(
@@ -452,6 +457,10 @@ def get_websocket_service(
 ):
     message_repo = MessageRepository(session)
     chat_participant_repo = ChatParticipantRepository(session)
+    notification_repo = NotificationsRepository(session)
+    audit_repo = AuditEventRepository(session)
+    city_repo = CityRepository(session)
+    notification_preferences_repo = NotificationPreferenceRepository(session)
 
     user_service = UserService(session, repo=UserRepository(session), city_repo=CityRepository(session))
     chat_service = ChatService(
@@ -460,6 +469,39 @@ def get_websocket_service(
         chat_participant_repo=chat_participant_repo,
         audit_service=AuditEventService(session=session, repo=AuditEventRepository(session))
     )
+    participant_service = ChatParticipantService(
+        session=session,
+        repo=chat_participant_repo,
+        chat_service=chat_service,
+        user_service=user_service
+    )
+    notification_service = NotificationService(session=session, repo=notification_repo)
+    audit_service = AuditEventService(session=session, repo=audit_repo)
+    city_service = CityService(
+        session=session,
+        repo=city_repo,
+        audit_service=audit_service
+    )
+
+    notification_preferences_service = NotificationPreferencesService(
+        session=session,
+        repo=notification_preferences_repo,
+        city_repo=city_repo,
+        audit_service=audit_service
+    )
+
+    notification_coordinator = NotificationCoordinator(
+        session=session,
+        manager=connection_manager,
+        message_repo=message_repo,
+        notification_repo=notification_repo,
+        notification_service=notification_service,
+        participant_service=participant_service,
+        city_service=city_service,
+        user_service=user_service,
+        notification_preferences_service=notification_preferences_service
+    )
+
 
     return WebSocketService(
         manager=connection_manager,
@@ -469,7 +511,14 @@ def get_websocket_service(
             chat_participant_repo=chat_participant_repo,
             user_service=user_service,
             chat_service=chat_service
-        )
+        ),
+        read_coordinator=ReadCoordinator(
+            manager=connection_manager,
+            message_repo=message_repo,
+            participant_service=participant_service
+        ),
+        notification_coordinator=notification_coordinator,
+        audit_service=audit_service
     )
 
 # =========================

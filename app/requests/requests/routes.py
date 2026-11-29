@@ -50,8 +50,8 @@ async def get_requests(
 
 @router.get("/geo", response_model=list[RequestGeoOut])
 async def get_geo_requests(
-    near: Optional[str] = Query(None, example="52.52,13.41"),
-    radius: Optional[float] = Query(None, example=10),
+    near: Optional[str] = Query(None, examples="52.52,13.41"),
+    radius: Optional[float] = Query(None, examples=10),
     pagination: PaginationParams = Depends(get_pagination_params),
     service: RequestService = Depends(get_request_service)
 ):
