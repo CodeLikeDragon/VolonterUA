@@ -5,6 +5,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from pathlib import Path
+
 from app.common.exceptions import register_exception_handlers
 
 from app.auth.routes import router as auth_router
@@ -81,7 +83,10 @@ app.include_router(review_router)
 
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
-app.mount("/media", StaticFiles(directory="media"), name="media")
+MEDIA_DIR = Path("media")
+MEDIA_DIR.mkdir(exist_ok=True)
+
+app.mount("/media", StaticFiles(directory=MEDIA_DIR), name="media")
 
 
 @app.on_event("startup")
