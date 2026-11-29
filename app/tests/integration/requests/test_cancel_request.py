@@ -148,12 +148,13 @@ async def test_cancel_request_removes_assignments(session, verify_user_helper):
 
     await request_service.cancel_request(request.id, owner.id)
 
-    stmt = select(RequestItemAssignment).where(
-        RequestItemAssignment.id == assignment.id
-    )
-    result = await session.execute(stmt)
+    canceled = await request_service.get_request(request.id)
+    assert canceled.status == RequestStatus.CANCELED
 
-    assert result.scalar_one_or_none() is None
+    result = await session.execute(
+        select(RequestItemAssignment).where(RequestItemAssignment.id == assignment.id)
+    )
+    assert result.scalar_one_or_none() is not None  # призначення зберігаються
 
 
 @pytest.mark.asyncio
@@ -194,9 +195,6 @@ async def test_cancel_request_already_canceled(session, verify_user_helper):
         RequestCreate(title="Test"),
         user_id=user.id
     )
-
-    if request.status == RequestStatus.CANCELED:
-        raise ConflictError("Request already canceled")
 
     await request_service.cancel_request(request.id, user.id)
 

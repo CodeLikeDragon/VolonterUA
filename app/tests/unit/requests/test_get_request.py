@@ -1,5 +1,5 @@
 import pytest
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from app.auth.schemas import RegisterRequest
 from app.geo.cities.schemas import CityCreate
@@ -173,7 +173,7 @@ async def test_date_range(session, verify_user_helper):
 
     user, city = await setup_base(session, verify_user_helper)
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
 
     old = await service.create_request(
         RequestCreate(title="old", description="desc", city_id=city.id),

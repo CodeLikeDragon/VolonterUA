@@ -268,6 +268,9 @@ class RequestService:
         if request.created_by != user_id:
             raise ForbiddenError("You cannot cancel this request")
 
+        if request.status == RequestStatus.CANCELED:
+            raise ConflictError("Request already canceled")
+
         try:
             request.status = RequestStatus.CANCELED
             await self.session.commit()

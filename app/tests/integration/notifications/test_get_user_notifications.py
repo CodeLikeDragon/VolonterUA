@@ -17,6 +17,5 @@ async def test_get_user_notifications_flow(session):
     await service.create_notification(user_id=user.id, title="Test", body="Test body")
     await service.create_notification(user_id=user.id, title="Test", body="Test body")
 
-    notifications = await service.get_user_notifications(user.id)
-
+    notifications = await service.get_user_notifications(user.id, limit=10, offset=0)
     assert len(notifications) == 2

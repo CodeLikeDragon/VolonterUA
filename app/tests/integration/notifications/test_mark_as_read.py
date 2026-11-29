@@ -16,6 +16,6 @@ async def test_mark_notification_as_read_flow(session):
 
     notification = await service.create_notification(user_id=user.id, title="Test", body="Test body")
 
-    await service.mark_as_read(notification.id)
+    await service.mark_as_read(notification.id, user.id)
 
     assert notification.read_at is not None
