@@ -1,4 +1,7 @@
-version: "3.9"
+x-app-env: &app-env
+  DATABASE_URL: postgresql+asyncpg://military:military@postgres:5432/military
+  DATABASE_URL_SYNC: postgresql+psycopg2://military:military@postgres:5432/military
+  REDIS_URL: redis://redis:6379/0
 
 services:
   postgres:
@@ -13,6 +16,54 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U military -d military"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build: .
+    env_file: .env
+    environment: *app-env
+    command: alembic upgrade head
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build: .
+    env_file: .env
+    environment: *app-env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: .
+    env_file: .env
+    environment: *app-env
+    command: celery -A app.core.celery_app.celery_app worker --loglevel=info
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
 
 volumes:
   postgres_data:
