@@ -89,7 +89,8 @@ async def test_update_assignment_flow(session, verify_user_helper):
 
     updated = await assignment_service.update_assignment(
         assignment_id=assignment.id,
-        data=RequestItemAssignmentUpdate(qty_taken=3)
+        data=RequestItemAssignmentUpdate(qty_taken=3),
+        user_id=helper.id,
     )
 
     assert updated.qty_taken == 3

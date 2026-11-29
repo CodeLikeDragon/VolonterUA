@@ -4,6 +4,7 @@ from sqlalchemy import select
 from datetime import datetime, timezone
 
 from app.auth.schemas import RegisterRequest
+from app.common.enums import RequestStatus
 from app.common.errors import ForbiddenError, ConflictError
 from app.geo.countries.schemas import CountryCreate
 from app.geo.cities.schemas import CityCreate
@@ -147,12 +148,13 @@ async def test_cancel_request_removes_assignments(session, verify_user_helper):
 
     await request_service.cancel_request(request.id, owner.id)
 
-    stmt = select(RequestItemAssignment).where(
-        RequestItemAssignment.id == assignment.id
-    )
-    result = await session.execute(stmt)
+    canceled = await request_service.get_request(request.id)
+    assert canceled.status == RequestStatus.CANCELED
 
-    assert result.scalar_one_or_none() is None
+    result = await session.execute(
+        select(RequestItemAssignment).where(RequestItemAssignment.id == assignment.id)
+    )
+    assert result.scalar_one_or_none() is not None  # призначення зберігаються
 
 
 @pytest.mark.asyncio

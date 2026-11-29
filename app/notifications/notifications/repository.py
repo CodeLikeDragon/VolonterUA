@@ -30,12 +30,13 @@ class NotificationsRepository:
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
-
-    async def get_user_notifications(self, user_id: UUID):
+    async def get_user_notifications(self, user_id: UUID, limit: int, offset: int):
         stmt = (
             select(Notification)
             .where(Notification.user_id == user_id)
             .order_by(Notification.sent_at.desc())
+            .limit(limit)
+            .offset(offset)
         )
         result = await self.session.execute(stmt)
         return result.scalars().all()
