@@ -29,6 +29,11 @@ class EmailService:
         template_name: str,
         context: dict
     ):
+
+        if settings.env == "dev":
+            print(f"[DEV EMAIL] to={to_email} | subject={subject} | context={context}")
+            return
+        
         try:
             html_content = self.render_template(template_name, context)
 

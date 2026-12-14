@@ -40,7 +40,7 @@ register_exception_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # для тесту
+    allow_origins=["http://localhost:5173"],  # для тесту
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
