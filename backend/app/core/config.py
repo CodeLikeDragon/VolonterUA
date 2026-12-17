@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     app_name: str = "VolonterUA"
-    env: str = "dev"
+    env: str = "prod"
 
     database_url: str        # async (FastAPI)
     database_url_sync: str   # sync (Alembic)

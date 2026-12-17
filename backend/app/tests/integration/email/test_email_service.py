@@ -1,9 +1,15 @@
 import pytest
 from unittest.mock import MagicMock
 
+from app.core.config import settings
 from app.common.email.service import EmailService
 
 pytestmark = pytest.mark.real_email
+
+
+@pytest.fixture(autouse=True)
+def prod_env(monkeypatch):
+    monkeypatch.setattr(settings, "env", "prod")
 
 
 @pytest.mark.asyncio
