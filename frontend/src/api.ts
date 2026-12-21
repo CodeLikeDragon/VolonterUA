@@ -7,26 +7,28 @@ function parseError(data: any): string {
   return 'Щось пішло не так'
 }
 
-export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+
+  const token = localStorage.getItem('access_token')
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`
+  }
+
   const response = await fetch(`${API_URL}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
   })
-  const data = await response.json()
 
+  if (response.status === 204) return undefined as T
+
+  const data = await response.json()
   if (!response.ok) {
     throw new Error(parseError(data))
   }
   return data
 }
 
-export async function apiGet<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`)
-  const data = await response.json()
-
-  if (!response.ok) {
-    throw new Error(parseError(data))
-  }
-  return data
-}
+export const apiGet = <T>(path: string) => request<T>('GET', path)
+export const apiPost = <T>(path: string, body: unknown) => request<T>('POST', path, body)
