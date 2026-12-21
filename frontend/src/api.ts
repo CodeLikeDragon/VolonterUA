@@ -20,3 +20,13 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   }
   return data
 }
+
+export async function apiGet<T>(path: string): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`)
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(parseError(data))
+  }
+  return data
+}
