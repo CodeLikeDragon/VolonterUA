@@ -1,3 +1,11 @@
+export interface User {
+  id: string
+  email: string
+  first_name: string
+  last_name: string
+  city_id: string
+}
+
 export interface RequestItem {
   id: number
   title: string
