@@ -20,6 +20,7 @@ export interface RequestItem {
   title: string
   description: string | null
   status: RequestStatus
+  city: City | null
 }
 
 export interface TokenResponse {

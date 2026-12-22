@@ -13,6 +13,7 @@ function RequestCard({ request }: Props) {
       {request.status === "CANCELED" && <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">Скасований</span>}
       <h2 className="font-bold text-lg">{request.title}</h2>
       <p className="text-slate-500 text-sm">{request.description}</p>
+      <p className="text-slate-500 text-sm">{request.city?.name ?? ""}</p>
     </div>
   )
 }
