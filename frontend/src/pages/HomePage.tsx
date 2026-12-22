@@ -7,13 +7,19 @@ import { apiGet } from "../api"
 function HomePage() {
 
     const [requests, setRequests] = useState<RequestItem[]>([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
 
     useEffect(() => {
     apiGet<RequestsPage>('/requests')
         .then(data => setRequests(data.items))
-        .catch(error => console.error(error))
+        .catch(() => setError("Помилка завантаження запитів"))
+        .finally(() => setLoading(false))
     }, [])
 
+    if (loading) return <p>Завантаження...</p>
+    if (error) return <p>{error}</p>
+    if (requests.length === 0) return <p>Немає запитів</p>
 
   return (
     <div>
