@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 
 
@@ -27,6 +27,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('refresh_token')
     setIsLoggedIn(false)
   }
+
+  useEffect(() => {
+    const onForcedLogout = () => logout()
+    window.addEventListener('auth:logout', onForcedLogout)
+    return () => window.removeEventListener('auth:logout', onForcedLogout)
+  }, [])
 
   return (
     <AuthContext.Provider value={{ isLoggedIn, login, logout }}>
