@@ -47,6 +47,11 @@ class UserMeOut(BaseModel):
     first_name: str | None
     last_name: str | None
     city_id: UUID | None
+    birth_date: date | None
+    gender: Gender | None
+    created_at: datetime | None
+    email_verified_at: datetime | None
+    about: str | None
 
     model_config = ConfigDict(from_attributes=True)
 
