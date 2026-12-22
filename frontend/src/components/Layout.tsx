@@ -1,22 +1,12 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
-import { useEffect, useState } from 'react'
-import type { User } from '../types'
-import { apiGet } from '../api'
+
 
 function Layout() {
-  const { isLoggedIn, logout } = useAuth()
+
+  const { isLoggedIn, logout, user } = useAuth()
   const navigate = useNavigate()
-  const [user, setUser] = useState<User | null>(null)
-
-  useEffect(() => {
-    if (!isLoggedIn) {
-      setUser(null)
-      return
-    }
-    apiGet<User>('/users/me').then(setUser)
-  }, [isLoggedIn])
-
+  
 
   const handleLogout = () => {
     logout()
@@ -30,7 +20,9 @@ function Layout() {
         <nav className="flex gap-4 items-center">
           {isLoggedIn ? (
             <>
-              {user && <span className="text-sm">{user ? `${user.last_name} ${user.first_name[0]}` : ''}</span>}
+              <Link to="/profile">
+                {user && <span className="text-sm">{user.last_name} {user.first_name[0]}.</span>}
+              </Link>
               <button onClick={handleLogout}>Вийти</button>
             </>
           ) : (

@@ -1,8 +1,11 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import type { User } from '../types'
+import { apiGet } from '../api'
 
 
 interface AuthContextType {
+  user: User | null
   isLoggedIn: boolean
   login: (access: string, refresh: string) => void
   logout: () => void
@@ -12,9 +15,22 @@ const AuthContext = createContext<AuthContextType | null>(null)
 
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  
+  const [user, setUser] = useState<User | null>(null)
   const [isLoggedIn, setIsLoggedIn] = useState(
     !!localStorage.getItem('access_token')
   )
+
+    useEffect(() => {
+      if (!isLoggedIn) {
+        setUser(null)
+        return
+      }
+      apiGet<User>('/users/me').then(setUser).catch(error => {
+        console.error('Error fetching user profile:', error)
+        logout()
+      })
+    }, [isLoggedIn])
 
   const login = (access: string, refresh: string) => {
     localStorage.setItem('access_token', access)
@@ -35,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ isLoggedIn, login, logout }}>
+    <AuthContext.Provider value={{ isLoggedIn, login, logout, user }}>
       {children}
     </AuthContext.Provider>
   )

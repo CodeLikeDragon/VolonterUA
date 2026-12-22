@@ -4,6 +4,13 @@ export interface User {
   first_name: string
   last_name: string
   city_id: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+  email_verified_at: string | null
+  birth_date: string
+  gender: "MALE" | "FEMALE"
+  about: string
 }
 
 export interface RequestItem {
