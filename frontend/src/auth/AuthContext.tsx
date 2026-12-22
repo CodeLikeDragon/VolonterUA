@@ -28,7 +28,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       apiGet<User>('/users/me').then(setUser).catch(error => {
         console.error('Error fetching user profile:', error)
-        logout()
       })
     }, [isLoggedIn])
 

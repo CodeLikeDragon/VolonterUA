@@ -1,34 +1,18 @@
-import type { RequestItem } from "../types"
+import type { RequestItem, RequestsPage } from "../types"
 import RequestCard from "../components/RequestCard"
+import { useEffect, useState } from "react"
+import { apiGet } from "../api"
+
 
 function HomePage() {
 
-    const requests: RequestItem[] = [
-        {
-            id: 1,
-            title: "Потрібні турнікети",
-            city: "Київ",
-            urgent: true
-        },
-        {
-            id: 2,
-            title: "Тепловізор для розвідки",
-            city: "Хмельницький",
-            urgent: false
-        },
-        {
-            id: 3,
-            title: "Потрібний дрон",
-            city: "Дніпро",
-            urgent: true
-        },
-        {
-            id: 4,
-            title: "Потрібні обігрівачі",
-            city: "Полтава",
-            urgent: false
-        },
-    ]
+    const [requests, setRequests] = useState<RequestItem[]>([])
+
+    useEffect(() => {
+    apiGet<RequestsPage>('/requests')
+        .then(data => setRequests(data.items))
+        .catch(error => console.error(error))
+    }, [])
 
 
   return (

@@ -1,3 +1,5 @@
+export type RequestStatus = "NEW" | "IN_PROGRESS" | "FULFILLED" | "CANCELED"
+
 export interface User {
   id: string
   email: string
@@ -14,10 +16,10 @@ export interface User {
 }
 
 export interface RequestItem {
-  id: number
+  id: string
   title: string
-  city: string
-  urgent: boolean
+  description: string | null
+  status: RequestStatus
 }
 
 export interface TokenResponse {
@@ -38,4 +40,9 @@ export interface City {
   region: string
   timezone: string
   country_id: string
+}
+
+export interface RequestsPage {
+  items: RequestItem[]
+  total: number
 }
