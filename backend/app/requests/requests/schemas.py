@@ -10,6 +10,7 @@ from app.requests.request_item_assignment.schemas import RequestItemAssignmentOu
 from app.requests.request_items.schemas import RequestItemCreate, RequestItemOut
 from app.requests.request_offers.schemas import RequestOfferOut
 from app.users.users.schemas import UserOut
+from app.geo.cities.schemas import CityOut
 
 
 class RequestCreate(BaseModel):
@@ -78,6 +79,9 @@ class RequestOut(BaseModel):
     offers: List[RequestOfferOut]
 
     categories: List[CategoryOut] = Field(default_factory=list)
+
+    city: CityOut | None
+    
     model_config = ConfigDict(from_attributes=True)
 
 

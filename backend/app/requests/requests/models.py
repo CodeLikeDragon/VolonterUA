@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from app.reviews.models import Review
     from app.requests.request_images.models import RequestImage
     from app.categories.models import Category
+    from app.geo.cities.models import City
 
 
 class Request(Base):
@@ -65,6 +66,7 @@ class Request(Base):
     reviews: Mapped[List["Review"]] = relationship(back_populates="request")
     request_images: Mapped[List["RequestImage"]] = relationship(back_populates="request")
     categories: Mapped[List["Category"]] = relationship(secondary="request_categories", back_populates="requests", lazy="selectin")
+    city: Mapped[Optional["City"]] = relationship(lazy="selectin")
 
     __table_args__ = (
         Index("ix_requests_city_id", "city_id"),
