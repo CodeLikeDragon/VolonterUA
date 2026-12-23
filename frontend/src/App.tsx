@@ -6,6 +6,7 @@ import RegisterPage from './pages/RegisterPage'
 import { AuthProvider } from './auth/AuthContext'
 import ProtectedRoute from './auth/ProtectedRoute'
 import ProfilePage from './pages/ProfilePage'
+import RequestPage from './pages/RequestPage'
 
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
+            <Route path="/requests/:id" element={<RequestPage />} />
             
           </Route>
         </Routes>

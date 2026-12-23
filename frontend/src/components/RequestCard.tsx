@@ -1,7 +1,8 @@
-import type { RequestItem, RequestStatus } from '../types'
+import { Link } from 'react-router-dom';
+import type { Request, RequestStatus } from '../types'
 
 interface Props {
-  request: RequestItem
+  request: Request
 }
 
 const statusInfo: Record<RequestStatus, { label: string; color: string }> = {
@@ -17,7 +18,7 @@ function RequestCard({ request }: Props) {
   return (
     <div className="bg-white rounded-lg shadow p-5 flex flex-col gap-2 hover:shadow-md transition-shadow">
       <span className={`${status.color} text-xs px-2 py-1 rounded self-start`}>{status.label}</span>
-      <h2 className="font-bold text-lg">{request.title}</h2>
+      <Link to={`/requests/${request.id}`}><h2 className="font-bold text-lg">{request.title}</h2></Link>
       <p className="text-slate-500 text-sm">{request.description}</p>
       {request.city && <p className="text-slate-400 text-xs mt-auto">📍 {request.city.name}</p>}    
     </div>

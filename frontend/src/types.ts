@@ -15,7 +15,7 @@ export interface User {
   about: string
 }
 
-export interface RequestItem {
+export interface Request {
   id: string
   title: string
   description: string | null
@@ -44,6 +44,6 @@ export interface City {
 }
 
 export interface RequestsPage {
-  items: RequestItem[]
+  items: Request[]
   total: number
 }

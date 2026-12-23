@@ -1,4 +1,4 @@
-import type { RequestItem, RequestsPage } from "../types"
+import type { Request, RequestsPage } from "../types"
 import RequestCard from "../components/RequestCard"
 import { useEffect, useState } from "react"
 import { apiGet } from "../api"
@@ -6,7 +6,7 @@ import { apiGet } from "../api"
 
 function HomePage() {
 
-    const [requests, setRequests] = useState<RequestItem[]>([])
+    const [requests, setRequests] = useState<Request[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
 
