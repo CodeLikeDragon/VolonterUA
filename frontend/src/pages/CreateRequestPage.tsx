@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { apiPost } from "../api"
 
 
@@ -34,42 +34,49 @@ function CreateRequestPage() {
     }
 
 
-  return (
-       <form onSubmit={handleSubmit} className="max-w-sm mx-auto bg-white p-6 rounded-lg shadow flex flex-col gap-4 ">
-        <div>
-          <label htmlFor="title" className="block text-sm font-medium text-gray-700">
-            Назва запиту
-          </label>
-          <input
-            type="text"
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 px-3 py-2"
-          />
-        </div>
-        <div>
-          <label htmlFor="description" className="block text-sm font-medium text-gray-700">
-            Опис
-          </label>
-          <textarea
-            id="description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 px-3 py-2"
-          />
-        </div>
+    return (
+        <div className="max-w-lg mx-auto">
+            <Link to="/requests/me" className="text-blue-600 text-sm hover:underline">← До моїх запитів</Link>
 
-        {error && <p className="text-red-600 text-sm">{error}</p>}
+            <form onSubmit={handleSubmit} className="mt-3 bg-white p-6 rounded-lg shadow flex flex-col gap-5">
+                <h1 className="text-2xl font-bold">Новий запит</h1>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-        >
-          {loading ? "Створення..." : "Створити запит"}
-        </button>
-      </form>
+                <div className="flex flex-col gap-1">
+                    <label htmlFor="title" className="text-sm font-medium text-slate-700">Назва запиту</label>
+                    <input
+                        type="text"
+                        id="title"
+                        placeholder="Наприклад, потрібен генератор"
+                        value={title}
+                        onChange={e => setTitle(e.target.value)}
+                        maxLength={200}
+                        className="border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                </div>
+
+                <div className="flex flex-col gap-1">
+                    <label htmlFor="description" className="text-sm font-medium text-slate-700">Опис</label>
+                    <textarea
+                        id="description"
+                        placeholder="Що саме потрібно, скільки і для кого"
+                        value={description}
+                        onChange={e => setDescription(e.target.value)}
+                        rows={5}
+                        className="border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                </div>
+
+                {error && <p className="text-red-600 text-sm">{error}</p>}
+
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="bg-blue-600 text-white rounded py-2 font-medium hover:bg-blue-700 disabled:opacity-50"
+                >
+                    {loading ? "Створення..." : "Створити запит"}
+                </button>
+            </form>
+        </div>
     )
 }
 

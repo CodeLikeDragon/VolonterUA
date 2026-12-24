@@ -21,6 +21,7 @@ export interface Request {
   description: string | null
   status: RequestStatus
   city: City | null
+  created_by: string
 }
 
 export interface TokenResponse {

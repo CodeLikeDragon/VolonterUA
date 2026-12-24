@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import type { Request } from '../types'
 import { apiGet } from '../api'
 import StatusBadge from '../components/StatusBadge'
+import { useAuth } from '../auth/AuthContext'
 
 
 function RequestPage() {
@@ -11,6 +12,7 @@ function RequestPage() {
     const [request, setRequest] = useState<Request | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const { user } = useAuth()
 
     useEffect(() => {
         apiGet<Request>(`/requests/${id}`)
@@ -22,10 +24,14 @@ function RequestPage() {
     if (loading) return <p>Завантаження...</p>
     if (error) return <p>{error}</p>
 
+    const isMine = request?.created_by === user?.id
+
 
     return (
-        <div max-w-2xl mx-auto>
-            <Link to="/" className="text-blue-600 text-sm">← До списку</Link>
+        <div className="max-w-2xl mx-auto">
+            <Link to={isMine ? '/requests/me' : '/'} className="text-blue-600 text-sm">
+                {isMine ? '← До моїх запитів' : '← До списку'}
+            </Link>
             {request ? (
                 <div className="bg-white rounded-lg shadow p-6 flex flex-col gap-3">
                     <StatusBadge status={request.status} />

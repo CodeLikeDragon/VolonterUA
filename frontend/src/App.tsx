@@ -8,6 +8,7 @@ import ProtectedRoute from './auth/ProtectedRoute'
 import ProfilePage from './pages/ProfilePage'
 import RequestPage from './pages/RequestPage'
 import CreateRequestPage from './pages/CreateRequestPage'
+import MyRequestsPage from './pages/MyRequestsPage'
 
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/requests/new" element={<CreateRequestPage />} />
+              <Route path="/requests/me" element={<MyRequestsPage />} />
             </Route>
             <Route path="/requests/:id" element={<RequestPage />} />
             
