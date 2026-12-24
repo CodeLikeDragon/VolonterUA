@@ -1,12 +1,17 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { apiPost } from "../api"
+import SelectGeo from "../components/SelectGeo"
 
 
 function CreateRequestPage() {
 
     const [title, setTitle] = useState("")
     const [description, setDescription] = useState("")
+
+    const [countryId, setCountryId] = useState("")
+    const [cityId, setCityId] = useState("")
+
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
     const navigate = useNavigate()
@@ -24,7 +29,7 @@ function CreateRequestPage() {
         setLoading(true)
         
         try {
-            const created = await apiPost<{ id: string }>('/requests', { title, description })
+            const created = await apiPost<{ id: string }>('/requests', { title, description, city_id: cityId || null })
             navigate(`/requests/${created.id}`)
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Помилка')
@@ -65,6 +70,13 @@ function CreateRequestPage() {
                         className="border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                 </div>
+
+                <SelectGeo
+                    countryId={countryId}
+                    cityId={cityId}
+                    setCountryId={setCountryId}
+                    setCityId={setCityId}
+                />
 
                 {error && <p className="text-red-600 text-sm">{error}</p>}
 

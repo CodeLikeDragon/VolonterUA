@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { apiGet, apiPost } from "../api"
-import type { City, Country } from "../types"
+import { apiPost } from "../api"
+import SelectGeo from "../components/SelectGeo"
 
 function RegisterPage() {
 
@@ -14,27 +14,13 @@ function RegisterPage() {
   const [gender, setGender] = useState('')
   const [about, setAbout] = useState('')
   const [loading, setLoading] = useState(false)
-  const [countries, setCountries] = useState<Country[]>([])
-  const [cities, setCities] = useState<City[]>([])
+
   const [countryId, setCountryId] = useState('')
   const [cityId, setCityId] = useState('')
 
   const [error, setError] = useState('')
 
   const navigate = useNavigate()
-
-  useEffect(() => {
-    apiGet<Country[]>('/geo/countries').then(setCountries)
-  }, [])
-
-  useEffect(() => {
-    setCityId('')
-    if (!countryId) {
-      setCities([])
-      return
-    }
-    apiGet<City[]>(`/geo/countries/${countryId}/cities`).then(setCities)
-  }, [countryId])
 
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -74,7 +60,6 @@ function RegisterPage() {
       setLoading(false)
     }
   }
-
 
 
   return (
@@ -139,27 +124,12 @@ function RegisterPage() {
         <option value="FEMALE">Жіноча</option>
       </select>
 
-      <select
-        value={countryId}
-        onChange={e => setCountryId(e.target.value)}
-        className="border border-slate-300 rounded px-3 py-2"
-      >
-        <option value="">Оберіть країну</option>
-        {countries.map(c => (
-          <option key={c.id} value={c.id}>{c.name}</option>
-        ))}
-      </select>
-
-      <select
-        value={cityId}
-        onChange={e => setCityId(e.target.value)}
-        className="border border-slate-300 rounded px-3 py-2"
-      >
-        <option value="">Оберіть місто</option>
-        {cities.map(c => (
-          <option key={c.id} value={c.id}>{c.name}</option>
-        ))}
-      </select>
+      <SelectGeo
+        countryId={countryId}
+        cityId={cityId}
+        setCountryId={setCountryId}
+        setCityId={setCityId}
+      />
 
       <textarea
         placeholder="Наприклад, хто ви і чим займаєтесь"
